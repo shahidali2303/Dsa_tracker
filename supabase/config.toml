@@ -1,0 +1,4 @@
+project_id = "dsa90"
+[functions.run-cpp]
+# The function validates the user's access token against Supabase Auth before any runner call.
+verify_jwt = false

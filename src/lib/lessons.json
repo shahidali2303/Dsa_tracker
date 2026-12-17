@@ -1,0 +1,782 @@
+[
+  {
+    "day": 1,
+    "title": "Running totals",
+    "idea": "Pass the vector by const reference to avoid a copy. After each iteration the accumulator equals the sum of the visited prefix.",
+    "trace": "After 4 the sum is 4. Adding −7 gives −3. Adding 5 gives 2.",
+    "cost": "O(n) time, O(1) extra",
+    "trap": "An int accumulator may overflow even when each input fits. Use long long for the sum.",
+    "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  auto sum = [](const vector<int>& a) {\n    long long s = 0;\n    for (int x : a) s += x;\n    return s;\n  };\n  cout << sum({4, -7, 5});\n}",
+    "expected": "2"
+  },
+  {
+    "day": 2,
+    "title": "Counting a run",
+    "idea": "Remember both the current streak and the best seen. A zero breaks the streak but leaves the record intact.",
+    "trace": "For 1101 the current lengths are 1, 2, 0, 1. The running best stays at 2.",
+    "cost": "O(n) time, O(1) extra",
+    "trap": "Returning the final run misses longer runs earlier in the array.",
+    "code": "#include <algorithm>\n#include <iostream>\nusing namespace std;\n\nint main() {\n  int run = 0, best = 0;\n  for (int x : {1, 1, 0, 1}) {\n    run = x ? run + 1 : 0;\n    best = max(run, best);\n  }\n  cout << best;\n}",
+    "expected": "2"
+  },
+  {
+    "day": 3,
+    "title": "In-place reversal",
+    "idea": "Swap the outermost unprocessed characters. The first and last positions then become final, so shrink both ends.",
+    "trace": "abcd becomes dbca, then dcba. An odd middle character needs no swap.",
+    "cost": "O(n) time, O(1) extra",
+    "trap": "Avoid unsigned size minus one for an empty string.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <utility>\nusing namespace std;\n\nint main() {\n  string s = \"abcd\";\n  for (int i = 0, j = int(s.size()) - 1; i < j; ++i, --j) swap(s[i], s[j]);\n  cout << s;\n}",
+    "expected": "dcba"
+  },
+  {
+    "day": 4,
+    "title": "Insertion sort",
+    "idea": "Maintain a sorted prefix. Save the next key and shift strictly larger values right until the key fits.",
+    "trace": "The first pass makes 3,1,2 into 1,3,2. Move 3 once more to insert 2.",
+    "cost": "O(n²) worst, O(n) best, O(1) extra",
+    "trap": "Shifting equal keys can break stability. Prefer std::sort for general large inputs.",
+    "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> a{3, 1, 2};\n  for (int i = 1; i < (int)a.size(); ++i) {\n    int k = a[i], j = i;\n    while (j && a[j - 1] > k) {\n      a[j] = a[j - 1];\n      --j;\n    }\n    a[j] = k;\n  }\n  for (int x : a) cout << x;\n}",
+    "expected": "123"
+  },
+  {
+    "day": 5,
+    "title": "Hash membership",
+    "idea": "A set stores each distinct key once. A failed insertion means the key already occurred, avoiding a scan of all earlier positions.",
+    "trace": "Insert 9, then 2. Inserting 9 again returns false for the insertion flag.",
+    "cost": "O(n) expected, O(n²) worst, O(n) space",
+    "trap": "Hash lookup is not guaranteed constant time under heavy collisions.",
+    "code": "#include <iostream>\n#include <set>\n#include <unordered_set>\nusing namespace std;\n\nint main() {\n  unordered_set<int> seen;\n  for (int x : {9, 2, 9, 4})\n    if (!seen.insert(x).second) {\n      cout << x;\n      break;\n    }\n}",
+    "expected": "9"
+  },
+  {
+    "day": 6,
+    "title": "Complement lookup",
+    "idea": "A pair sums to target when its earlier member equals target minus the current value. Index earlier values in a map.",
+    "trace": "For 3,3 and target 6 the first 3 finds nothing. The next 3 finds index 0.",
+    "cost": "O(n) expected, O(n) space",
+    "trap": "Search before storing the current position or you can pair a value with itself.",
+    "code": "#include <iostream>\n#include <map>\n#include <unordered_map>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> a{3, 3};\n  unordered_map<int, int> pos;\n  for (int i = 0; i < (int)a.size(); ++i) {\n    int k = 6 - a[i];\n    if (pos.count(k)) {\n      cout << pos[k] << \" \" << i;\n      break;\n    }\n    pos[a[i]] = i;\n  }\n}",
+    "expected": "0 1"
+  },
+  {
+    "day": 8,
+    "title": "Stable compaction",
+    "idea": "Keep a write boundary. Every nonzero value moves to that boundary, leaving the valid prefix in its original order.",
+    "trace": "For 0,4,0,2 the prefix becomes 4,2. Fill the remaining two positions with zeros.",
+    "cost": "O(n) time, O(1) extra",
+    "trap": "Do not clear an unread position. A second fill pass is safe.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> a{0, 4, 0, 2};\n  int w = 0;\n  for (int x : a)\n    if (x) a[w++] = x;\n  fill(a.begin() + w, a.end(), 0);\n  for (int x : a) cout << x;\n}",
+    "expected": "4200"
+  },
+  {
+    "day": 9,
+    "title": "Minimum so far",
+    "idea": "For each possible sale, the cheapest earlier price gives the best profit for that sale. Keep the maximum of those profits.",
+    "trace": "At price 5 the earlier minimum is 1. At price 3 the same minimum gives a worse profit.",
+    "cost": "O(n) time, O(1) extra",
+    "trap": "A global minimum after the sale violates chronological order.",
+    "code": "#include <algorithm>\n#include <climits>\n#include <iostream>\nusing namespace std;\n\nint main() {\n  int low = INT_MAX, profit = 0;\n  for (int p : {7, 1, 5, 3}) {\n    low = min(low, p);\n    profit = max(profit, p - low);\n  }\n  cout << profit;\n}",
+    "expected": "4"
+  },
+  {
+    "day": 10,
+    "title": "Prefix differences",
+    "idea": "Store P[i] as the total before index i. Subtract the unwanted prefix to isolate an inclusive interval.",
+    "trace": "For 2,5,1,4 the prefix table is 0,2,7,8,12. Indices 1 through 2 give 8 minus 2.",
+    "cost": "O(n) build, O(1) query, O(n) space",
+    "trap": "Inclusive R uses P[R+1]. Check a query starting at index zero.",
+    "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> a{2, 5, 1, 4}, p(5);\n  for (int i = 0; i < 4; i++) p[i + 1] = p[i] + a[i];\n  cout << p[3] - p[1];\n}",
+    "expected": "6"
+  },
+  {
+    "day": 11,
+    "title": "Character counts",
+    "idea": "Count every character before choosing a candidate. Scan the original string again to retain its order.",
+    "trace": "In swiss the letter s occurs three times. The first count of one belongs to w.",
+    "cost": "O(n) time, O(1) for fixed alphabet",
+    "trap": "Iterating through a hash map loses original position order.",
+    "code": "#include <array>\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n  string s = \"swiss\";\n  array<int, 256> f{};\n  for (unsigned char c : s) ++f[c];\n  for (unsigned char c : s)\n    if (f[c] == 1) {\n      cout << c;\n      break;\n    }\n}",
+    "expected": "w"
+  },
+  {
+    "day": 12,
+    "title": "Canonical keys",
+    "idea": "Anagrams have the same sorted characters. Treat that sorted string as a key and store original words together.",
+    "trace": "eat and tea both produce aet. bat produces abt, so there are two groups.",
+    "cost": "O(n k log k) expected for n words of length k, O(nk) storage",
+    "trap": "A sum of character codes allows unrelated words to collide.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <map>\n#include <string>\n#include <unordered_map>\n#include <vector>\nusing namespace std;\n\nint main() {\n  unordered_map<string, vector<string>> g;\n  for (string s : {\"eat\", \"tea\", \"bat\"}) {\n    auto k = s;\n    sort(k.begin(), k.end());\n    g[k].push_back(s);\n  }\n  cout << g.size();\n}",
+    "expected": "2"
+  },
+  {
+    "day": 13,
+    "title": "Counting target sums",
+    "idea": "For a current prefix P, every earlier prefix P−k starts a valid segment. Add its frequency before inserting P.",
+    "trace": "With 1,1,1 and target 2, prefixes 2 and 3 each have one matching predecessor.",
+    "cost": "O(n) expected time, O(n) space",
+    "trap": "Seed frequency zero with one for segments starting at index 0.",
+    "code": "#include <iostream>\n#include <map>\n#include <unordered_map>\nusing namespace std;\n\nint main() {\n  unordered_map<int, int> f{{0, 1}};\n  int p = 0, count = 0;\n  for (int x : {1, 1, 1}) {\n    p += x;\n    count += f[p - 2];\n    ++f[p];\n  }\n  cout << count;\n}",
+    "expected": "2"
+  },
+  {
+    "day": 15,
+    "title": "Palindrome scan",
+    "idea": "Skip non-alphanumeric characters at both ends and compare lowercased characters until the pointers cross.",
+    "trace": "A,b,a first compares a with a. Skipping commas leaves b at the centre.",
+    "cost": "O(n) time, O(1) space",
+    "trap": "Pass unsigned char values to cctype functions to avoid invalid negative inputs.",
+    "code": "#include <cctype>\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n  string s = \"A,b,a\";\n  int i = 0, j = int(s.size()) - 1;\n  bool ok = true;\n  while (i < j) {\n    unsigned char a = s[i], b = s[j];\n    if (!isalnum(a)) {\n      ++i;\n      continue;\n    }\n    if (!isalnum(b)) {\n      --j;\n      continue;\n    }\n    if (tolower(a) != tolower(b)) ok = false;\n    ++i;\n    --j;\n  }\n  cout << ok;\n}",
+    "expected": "1"
+  },
+  {
+    "day": 16,
+    "title": "Two sorted pointers",
+    "idea": "If the extreme sum is too small, even the largest partner fails for the left element. Discard that element. The reverse argument applies to a large sum.",
+    "trace": "For 1,2,4,7 and target 6, reject 7 then 1. The remaining pair fits.",
+    "cost": "O(n) on sorted input, O(1) space",
+    "trap": "Sorting an unsorted array first changes its indices.",
+    "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> a{1, 2, 4, 7};\n  int i = 0, j = 3;\n  while (i < j) {\n    int sum = a[i] + a[j];\n    if (sum == 6) {\n      cout << i << \" \" << j;\n      break;\n    }\n    if (sum < 6)\n      ++i;\n    else\n      --j;\n  }\n}",
+    "expected": "1 2"
+  },
+  {
+    "day": 17,
+    "title": "Sorted deduplication",
+    "idea": "Equal values are adjacent. Compare each new value against the last retained value and append only when different.",
+    "trace": "1,1,2,2,3 produces a valid prefix of length 3. The suffix is unspecified.",
+    "cost": "O(n) time, O(1) space",
+    "trap": "Handle an empty prefix before reading position w−1.",
+    "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> a{1, 1, 2, 2, 3};\n  int w = 0;\n  for (int x : a)\n    if (!w || a[w - 1] != x) a[w++] = x;\n  cout << w;\n}",
+    "expected": "3"
+  },
+  {
+    "day": 18,
+    "title": "Fixed window",
+    "idea": "Maintain exactly k elements by adding the incoming value and removing the element k positions behind. Compare only complete windows.",
+    "trace": "For width 2 in 4,−1,6,2 the sums are 3,5,8.",
+    "cost": "O(n) time, O(1) extra",
+    "trap": "Initialise the best from a full window or a negative sentinel.",
+    "code": "#include <algorithm>\n#include <climits>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> a{4, -1, 6, 2};\n  int s = 0, b = INT_MIN;\n  for (int i = 0; i < 4; i++) {\n    s += a[i];\n    if (i >= 2) s -= a[i - 2];\n    if (i >= 1) b = max(b, s);\n  }\n  cout << b;\n}",
+    "expected": "8"
+  },
+  {
+    "day": 19,
+    "title": "Variable window",
+    "idea": "For positive numbers, expanding cannot lower the sum. After reaching the target, shrink until it fails to find the shortest feasible suffix.",
+    "trace": "Target 7 in 2,3,1,2,4,3 first fits width 4. The final pair fits width 2.",
+    "cost": "O(n) time, O(1) space",
+    "trap": "Negative numbers invalidate the monotonic argument.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> a{2, 3, 1, 2, 4, 3};\n  int l = 0, s = 0, b = 7;\n  for (int r = 0; r < 6; r++) {\n    s += a[r];\n    while (s >= 7) {\n      b = min(b, r - l + 1);\n      s -= a[l++];\n    }\n  }\n  cout << (b == 7 ? 0 : b);\n}",
+    "expected": "2"
+  },
+  {
+    "day": 20,
+    "title": "Last seen positions",
+    "idea": "A repeated symbol excludes every start through its previous position. Keep the maximum of that constraint and the current start.",
+    "trace": "In abba the second b moves the start to 2. The final a must not move it back to 1.",
+    "cost": "O(n) time, O(1) fixed alphabet",
+    "trap": "Allowing the left boundary to move backwards admits duplicates.",
+    "code": "#include <algorithm>\n#include <array>\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n  string s = \"abba\";\n  array<int, 256> next{};\n  int l = 0, b = 0;\n  for (int i = 0; i < 4; i++) {\n    unsigned char c = s[i];\n    l = max(l, next[c]);\n    next[c] = i + 1;\n    b = max(b, i - l + 1);\n  }\n  cout << b;\n}",
+    "expected": "2"
+  },
+  {
+    "day": 22,
+    "title": "Binary search",
+    "idea": "Keep a half-open candidate interval. Values before its left end are too small. A qualifying midpoint may still be the first match.",
+    "trace": "Find 5 in 1,3,5,7. Midpoint 2 qualifies and midpoint 1 fails. The boundaries meet at 2.",
+    "cost": "O(log n) time, O(1) space",
+    "trap": "Use the same closed or half-open convention throughout the loop.",
+    "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> a{1, 3, 5, 7};\n  int l = 0, r = a.size();\n  while (l < r) {\n    int m = l + (r - l) / 2;\n    if (a[m] < 5)\n      l = m + 1;\n    else\n      r = m;\n  }\n  cout << l;\n}",
+    "expected": "2"
+  },
+  {
+    "day": 23,
+    "title": "Equal ranges",
+    "idea": "Lower bound finds the first element at least x. Upper bound finds the first strictly larger. Their distance counts duplicates.",
+    "trace": "For 1,3,3,3,5 the two boundaries for 3 are indices 1 and 4.",
+    "cost": "O(log n) on a sorted vector, O(1) space",
+    "trap": "When both iterators match, the target is absent.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> a{1, 3, 3, 3, 5};\n  auto p = equal_range(a.begin(), a.end(), 3);\n  cout << p.second - p.first;\n}",
+    "expected": "3"
+  },
+  {
+    "day": 24,
+    "title": "Rotated minimum",
+    "idea": "Compare the midpoint with the right endpoint. If larger, the rotation lies strictly to its right. Otherwise keep the midpoint.",
+    "trace": "In 4,5,1,2,3 midpoint 1 is below 3. Keep indices 0–2, then discard through 5.",
+    "cost": "O(log n) for distinct values, O(1) space",
+    "trap": "With duplicates, equality may leave both sides possible.",
+    "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> a{4, 5, 1, 2, 3};\n  int l = 0, r = 4;\n  while (l < r) {\n    int m = l + (r - l) / 2;\n    if (a[m] > a[r])\n      l = m + 1;\n    else\n      r = m;\n  }\n  cout << a[l];\n}",
+    "expected": "1"
+  },
+  {
+    "day": 25,
+    "title": "Search over answers",
+    "idea": "Faster speeds never require more hours. Binary search for the first speed whose rounded-up times fit the budget.",
+    "trace": "For piles 3,6,7,11, speed 3 needs 10 hours. Speed 4 needs 8, meeting the limit.",
+    "cost": "O(n log M) time for maximum pile M, O(1) space",
+    "trap": "Round each pile separately and use a wide total.",
+    "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n  int l = 1, r = 11;\n  while (l < r) {\n    int m = (l + r) / 2;\n    long long h = 0;\n    for (int x : {3, 6, 7, 11}) h += (x + m - 1LL) / m;\n    if (h <= 8)\n      r = m;\n    else\n      l = m + 1;\n  }\n  cout << l;\n}",
+    "expected": "4"
+  },
+  {
+    "day": 26,
+    "title": "Flattened indexing",
+    "idea": "For c columns, linear index i maps to row i/c and column i%c. If the whole row-major sequence is sorted, search it directly.",
+    "trace": "Index 4 in a two-by-three grid maps to row 1, column 1.",
+    "cost": "O(1) mapping, O(log(rc)) search, O(1) extra",
+    "trap": "Sorted rows alone do not guarantee row-major order.",
+    "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n  int a[2][3] = {{1, 3, 5}, {7, 9, 10}};\n  int l = 0, r = 6;\n  while (l < r) {\n    int m = (l + r) / 2;\n    if (a[m / 3][m % 3] < 9)\n      l = m + 1;\n    else\n      r = m;\n  }\n  cout << l;\n}",
+    "expected": "4"
+  },
+  {
+    "day": 27,
+    "title": "Spiral traversal",
+    "idea": "Peel the top row, right column, bottom row and left column in order. Shrink a boundary after consuming it.",
+    "trace": "For a 2 by 3 grid the top is 123, the right edge 6 and the remaining bottom 54.",
+    "cost": "O(rc) time, O(1) extra excluding output",
+    "trap": "Check for a remaining row or column before reversing direction.",
+    "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n  int a[2][3] = {{1, 2, 3}, {4, 5, 6}};\n  int t = 0, b = 1, l = 0, r = 2;\n  while (t <= b && l <= r) {\n    for (int j = l; j <= r; ++j) cout << a[t][j];\n    ++t;\n    for (int i = t; i <= b; ++i) cout << a[i][r];\n    --r;\n    if (t <= b) {\n      for (int j = r; j >= l; --j) cout << a[b][j];\n      --b;\n    }\n    if (l <= r) {\n      for (int i = b; i >= t; --i) cout << a[i][l];\n      ++l;\n    }\n  }\n}",
+    "expected": "123654"
+  },
+  {
+    "day": 29,
+    "title": "List reversal",
+    "idea": "Store the next pointer before redirecting the current link. The previous pointer always heads the reversed prefix.",
+    "trace": "For 1→2→3 the reversed prefix heads are 1, then 2, then 3.",
+    "cost": "O(n) time, O(1) extra",
+    "trap": "Changing next too early loses the remaining nodes.",
+    "code": "#include <iostream>\nusing namespace std;\n\nstruct Node {\n  int v;\n  Node* next = nullptr;\n};\nint main() {\n  Node c{3}, b{2, &c}, a{1, &b};\n  Node *p = nullptr, *q = &a;\n  while (q) {\n    auto next = q->next;\n    q->next = p;\n    p = q;\n    q = next;\n  }\n  for (; p; p = p->next) cout << p->v;\n}",
+    "expected": "321"
+  },
+  {
+    "day": 30,
+    "title": "Runner pointers",
+    "idea": "Move one pointer twice as fast. When it reaches the end the slower pointer has crossed half the list.",
+    "trace": "On four nodes slow visits 1,2,3 while fast visits 1,3,null. The second middle is 3.",
+    "cost": "O(n) time, O(1) space",
+    "trap": "Check both fast and its next node before advancing twice.",
+    "code": "#include <iostream>\nusing namespace std;\n\nstruct Node {\n  int v;\n  Node* next = nullptr;\n};\nint main() {\n  Node d{4}, c{3, &d}, b{2, &c}, a{1, &b};\n  Node *f = &a, *s = &a;\n  while (f && f->next) {\n    s = s->next;\n    f = f->next->next;\n  }\n  cout << s->v;\n}",
+    "expected": "3"
+  },
+  {
+    "day": 31,
+    "title": "Merge sorted lists",
+    "idea": "Use a temporary head to avoid special handling of the first link. Pick the smaller remaining front each time.",
+    "trace": "1→4 and 2→3 select 1,2,3 before appending 4.",
+    "cost": "O(n+m) time, O(1) space",
+    "trap": "Return the first real node, never the address of the local dummy.",
+    "code": "#include <iostream>\nusing namespace std;\n\nstruct Node {\n  int v;\n  Node* next = nullptr;\n};\nint main() {\n  Node b{4}, a{1, &b}, d{3}, c{2, &d}, dummy{0};\n  Node *l = &a, *r = &c, *tail = &dummy;\n  while (l && r) {\n    Node*& pick = l->v <= r->v ? l : r;\n    tail->next = pick;\n    pick = pick->next;\n    tail = tail->next;\n  }\n  tail->next = l ? l : r;\n  for (auto p = dummy.next; p; p = p->next) cout << p->v;\n}",
+    "expected": "1234"
+  },
+  {
+    "day": 32,
+    "title": "Matching brackets",
+    "idea": "Push the closer required by each opener. A closing symbol must satisfy the most recent unmatched request.",
+    "trace": "For ([]) the stack expects ) then ]. The next two symbols remove both requests.",
+    "cost": "O(n) time and space",
+    "trap": "An early closer with an empty stack is invalid.",
+    "code": "#include <iostream>\n#include <stack>\n#include <string>\nusing namespace std;\n\nint main() {\n  stack<char> st;\n  bool ok = true;\n  for (char c : string(\"([])\")) {\n    if (c == '(')\n      st.push(')');\n    else if (c == '[')\n      st.push(']');\n    else if (st.empty() || st.top() != c) {\n      ok = false;\n      break;\n    } else\n      st.pop();\n  }\n  cout << (ok && st.empty());\n}",
+    "expected": "1"
+  },
+  {
+    "day": 33,
+    "title": "Two-stack queue",
+    "idea": "Push to an incoming stack. Only when the outgoing stack is empty, reverse the incoming stack into it.",
+    "trace": "Enqueue 4,8 then reverse the stack. The next item removed is 4.",
+    "cost": "O(1) amortised, O(n) single transfer and space",
+    "trap": "Transferring while outgoing is nonempty reorders older items.",
+    "code": "#include <iostream>\n#include <stack>\nusing namespace std;\n\nint main() {\n  stack<int> in, out;\n  in.push(4);\n  in.push(8);\n  if (out.empty())\n    while (!in.empty()) {\n      out.push(in.top());\n      in.pop();\n    }\n  cout << out.top();\n}",
+    "expected": "4"
+  },
+  {
+    "day": 34,
+    "title": "Monotonic stack",
+    "idea": "Store indices awaiting a warmer day. Resolve each smaller temperature as soon as a larger one arrives.",
+    "trace": "In 70,68,74 the last day resolves index 1 after one day and index 0 after two.",
+    "cost": "O(n) time and space since each index enters and leaves at most once",
+    "trap": "Equal temperatures do not count as warmer.",
+    "code": "#include <iostream>\n#include <stack>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> a{70, 68, 74}, ans(3);\n  stack<int> st;\n  for (int i = 0; i < 3; ++i) {\n    while (!st.empty() && a[st.top()] < a[i]) {\n      ans[st.top()] = i - st.top();\n      st.pop();\n    }\n    st.push(i);\n  }\n  for (int n : ans) cout << n;\n}",
+    "expected": "210"
+  },
+  {
+    "day": 36,
+    "title": "Recursion tree",
+    "idea": "Each call returns a smaller answer. Fibonacci repeats subproblems because both branches ask for earlier terms.",
+    "trace": "F(4) calls F(3) and F(2). The first branch also calls F(2), so work is repeated.",
+    "cost": "O(2ⁿ) upper bound, O(n) stack",
+    "trap": "Base cases must stop both the n−1 and n−2 branches.",
+    "code": "#include <functional>\n#include <iostream>\nusing namespace std;\n\nint main() {\n  function<int(int)> f = [&](int n) { return n < 2 ? n : f(n - 1) + f(n - 2); };\n  cout << f(6);\n}",
+    "expected": "8"
+  },
+  {
+    "day": 37,
+    "title": "Merge sort",
+    "idea": "Sort each half independently, then merge their sorted fronts. Each recursion level processes a total of n elements.",
+    "trace": "Split 4,1,3,2 into 4,1 and 3,2. Sort to 1,4 and 2,3 before merging.",
+    "cost": "O(n log n) time, O(n) extra",
+    "trap": "Stop at length one. Merge into a separate buffer before copying back.",
+    "code": "#include <algorithm>\n#include <functional>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> a{4, 1, 3, 2}, b(4);\n  function<void(int, int)> f = [&](int l, int r) {\n    if (r - l < 2) return;\n    int m = (l + r) / 2;\n    f(l, m);\n    f(m, r);\n    merge(a.begin() + l, a.begin() + m, a.begin() + m, a.begin() + r,\n          b.begin() + l);\n    copy(b.begin() + l, b.begin() + r, a.begin() + l);\n  };\n  f(0, 4);\n  for (int x : a) cout << x;\n}",
+    "expected": "1234"
+  },
+  {
+    "day": 38,
+    "title": "Subset decisions",
+    "idea": "Each item is either included or excluded. A path to a leaf corresponds to exactly one subset of distinct positions.",
+    "trace": "Three items give 2×2×2 terminal decisions, including the empty subset.",
+    "cost": "O(2ⁿ) visits, O(n) stack. Copying all subsets costs O(n2ⁿ).",
+    "trap": "Undo a push before returning to the sibling branch.",
+    "code": "#include <functional>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> path;\n  int count = 0;\n  function<void(int)> f = [&](int i) {\n    if (i == 3) {\n      ++count;\n      return;\n    }\n    f(i + 1);\n    path.push_back(i);\n    f(i + 1);\n    path.pop_back();\n  };\n  f(0);\n  cout << count;\n}",
+    "expected": "8"
+  },
+  {
+    "day": 39,
+    "title": "Permutations",
+    "idea": "At depth i, swap each unused value into position i and recursively arrange the suffix. Swap back after each branch.",
+    "trace": "For abc there are three choices for the first slot, two for the next and one for the last.",
+    "cost": "O(n!) traversal for counting, O(n) stack",
+    "trap": "Repeated input values require deduplication at each depth.",
+    "code": "#include <algorithm>\n#include <functional>\n#include <iostream>\n#include <string>\n#include <utility>\nusing namespace std;\n\nint main() {\n  string s = \"abc\";\n  int count = 0;\n  function<void(int)> f = [&](int i) {\n    if (i == 3) {\n      ++count;\n      return;\n    }\n    for (int j = i; j < 3; j++) {\n      swap(s[i], s[j]);\n      f(i + 1);\n      swap(s[i], s[j]);\n    }\n  };\n  f(0);\n  cout << count;\n}",
+    "expected": "6"
+  },
+  {
+    "day": 40,
+    "title": "Reusable candidates",
+    "idea": "Keep indices nondecreasing to avoid counting permutations. Recurse from the same index when repeats are allowed.",
+    "trace": "Target 6 with 2 and 3 has two combinations, three twos or two threes.",
+    "cost": "Exponential worst case, O(target / minimum) stack",
+    "trap": "Zero or negative choices may prevent progress toward the base case.",
+    "code": "#include <functional>\n#include <iostream>\nusing namespace std;\n\nint main() {\n  int a[] = {2, 3};\n  function<int(int, int)> f = [&](int i, int left) {\n    if (!left) return 1;\n    if (i == 2 || left < 0) return 0;\n    return f(i, left - a[i]) + f(i + 1, left);\n  };\n  cout << f(0, 6);\n}",
+    "expected": "2"
+  },
+  {
+    "day": 41,
+    "title": "Valid parentheses",
+    "idea": "A prefix is feasible only when closed ≤ opened ≤ n. Enforce these conditions before descending.",
+    "trace": "Two pairs allow (()) and ()(). A closing symbol cannot come first.",
+    "cost": "O(n × Catalan(n)) upper bound, O(n) stack",
+    "trap": "Checking only the final counts accepts invalid prefixes.",
+    "code": "#include <functional>\n#include <iostream>\nusing namespace std;\n\nint main() {\n  function<int(int, int)> f = [&](int a, int b) {\n    if (b == 2) return 1;\n    int n = 0;\n    if (a < 2) n += f(a + 1, b);\n    if (b < a) n += f(a, b + 1);\n    return n;\n  };\n  cout << f(0, 0);\n}",
+    "expected": "2"
+  },
+  {
+    "day": 43,
+    "title": "Inorder traversal",
+    "idea": "Visit the left subtree, process the node, then visit the right subtree. Moving the process step changes the traversal order.",
+    "trace": "Root 2 has left child 1 and right child 3. Processing between calls gives 123.",
+    "cost": "O(n) time, O(height) stack",
+    "trap": "Inorder is sorted only with a valid search-tree ordering.",
+    "code": "#include <functional>\n#include <iostream>\nusing namespace std;\n\nstruct Tree {\n  int v;\n  Tree *l = nullptr, *r = nullptr;\n};\nint main() {\n  Tree a{1}, b{3}, root{2, &a, &b};\n  function<void(Tree*)> walk = [&](Tree* p) {\n    if (!p) return;\n    walk(p->l);\n    cout << p->v;\n    walk(p->r);\n  };\n  walk(&root);\n}",
+    "expected": "123"
+  },
+  {
+    "day": 44,
+    "title": "Subtree depth",
+    "idea": "An empty tree has zero nodes along its longest path. A nonempty root contributes one plus the greater child depth.",
+    "trace": "A chain with three nodes returns 1 at its leaf, then 2 and 3 on the way up.",
+    "cost": "O(n) time, O(height) stack",
+    "trap": "Decide whether the problem measures nodes or edges.",
+    "code": "#include <algorithm>\n#include <functional>\n#include <iostream>\nusing namespace std;\n\nstruct Tree {\n  int v;\n  Tree *l = nullptr, *r = nullptr;\n};\nint main() {\n  Tree a{1}, b{2, &a}, root{3, &b};\n  function<int(Tree*)> depth = [&](Tree* p) {\n    return p ? 1 + max(depth(p->l), depth(p->r)) : 0;\n  };\n  cout << depth(&root);\n}",
+    "expected": "3"
+  },
+  {
+    "day": 45,
+    "title": "Level order",
+    "idea": "A FIFO queue processes parents before children. Freeze its length at the start of each level.",
+    "trace": "The queue starts with 2. Processing it leaves 1 and 3 together for the next layer.",
+    "cost": "O(n) time, O(maximum width) space",
+    "trap": "A loop bound based on the changing queue size can mix levels.",
+    "code": "#include <iostream>\n#include <queue>\nusing namespace std;\n\nstruct Tree {\n  int v;\n  Tree *l = nullptr, *r = nullptr;\n};\nint main() {\n  Tree a{1}, b{3}, root{2, &a, &b};\n  queue<Tree*> q;\n  q.push(&root);\n  while (!q.empty()) {\n    int n = q.size();\n    cout << n;\n    while (n--) {\n      auto p = q.front();\n      q.pop();\n      if (p->l) q.push(p->l);\n      if (p->r) q.push(p->r);\n    }\n  }\n}",
+    "expected": "12"
+  },
+  {
+    "day": 46,
+    "title": "Tree diameter",
+    "idea": "A parent may extend only one branch. At each node, a completed path can use the deepest branch on each side.",
+    "trace": "The two child heights at the root are 2 and 1. The path between their leaves has three edges.",
+    "cost": "O(n) time, O(height) stack",
+    "trap": "The best path can lie entirely inside a subtree.",
+    "code": "#include <algorithm>\n#include <functional>\n#include <iostream>\nusing namespace std;\n\nstruct Tree {\n  int v;\n  Tree *l = nullptr, *r = nullptr;\n};\nint main() {\n  Tree a{1}, b{2, &a}, c{4}, root{3, &b, &c};\n  int best = 0;\n  function<int(Tree*)> f = [&](Tree* p) {\n    if (!p) return 0;\n    int l = f(p->l), r = f(p->r);\n    best = max(best, l + r);\n    return 1 + max(l, r);\n  };\n  f(&root);\n  cout << best;\n}",
+    "expected": "3"
+  },
+  {
+    "day": 47,
+    "title": "Validating a BST",
+    "idea": "Pass an open interval down the recursion. A node in a right subtree must exceed all relevant ancestor bounds.",
+    "trace": "Root 5 has right child 8. Its left child 4 is below 8 but violates the lower bound 5.",
+    "cost": "O(n) time, O(height) stack",
+    "trap": "Comparing only direct children misses deeper violations.",
+    "code": "#include <climits>\n#include <functional>\n#include <iostream>\nusing namespace std;\n\nstruct Tree {\n  int v;\n  Tree *l = nullptr, *r = nullptr;\n};\nint main() {\n  Tree a{4}, b{8, &a}, root{5, nullptr, &b};\n  function<bool(Tree*, long long, long long)> valid = [&](Tree* p, long long lo,\n                                                          long long hi) {\n    if (!p) return true;\n    return lo < p->v && p->v < hi && valid(p->l, lo, p->v) &&\n           valid(p->r, p->v, hi);\n  };\n  cout << valid(&root, LLONG_MIN, LLONG_MAX);\n}",
+    "expected": "0"
+  },
+  {
+    "day": 48,
+    "title": "Lowest common ancestor",
+    "idea": "For two known target nodes, return the matching node or the lowest point where matches arrive from opposite branches.",
+    "trace": "Nodes 1 and 3 appear on different sides of root 2. Their recursive results meet at 2.",
+    "cost": "O(n) time, O(height) stack",
+    "trap": "If either target may be absent, verify both separately.",
+    "code": "#include <functional>\n#include <iostream>\nusing namespace std;\n\nstruct Tree {\n  int v;\n  Tree *l = nullptr, *r = nullptr;\n};\nint main() {\n  Tree a{1}, b{3}, root{2, &a, &b};\n  function<Tree*(Tree*)> f = [&](Tree* p) -> Tree* {\n    if (!p || p == &a || p == &b) return p;\n    auto l = f(p->l), r = f(p->r);\n    if (l && r) return p;\n    return l ? l : r;\n  };\n  cout << f(&root)->v;\n}",
+    "expected": "2"
+  },
+  {
+    "day": 50,
+    "title": "Priority queues",
+    "idea": "A max heap exposes the largest element. Remove the two largest and reinsert their difference until at most one remains.",
+    "trace": "8 and 5 leave 3. Combining 3 with 2 leaves 1.",
+    "cost": "O(n log n) time, O(n) space",
+    "trap": "Read top before pop. The pop method returns no value.",
+    "code": "#include <iostream>\n#include <queue>\nusing namespace std;\n\nint main() {\n  priority_queue<int> q;\n  for (int x : {2, 8, 5}) q.push(x);\n  while (q.size() > 1) {\n    int a = q.top();\n    q.pop();\n    int b = q.top();\n    q.pop();\n    if (a > b) q.push(a - b);\n  }\n  cout << (q.empty() ? 0 : q.top());\n}",
+    "expected": "1"
+  },
+  {
+    "day": 51,
+    "title": "Bounded heap",
+    "idea": "Keep the largest k elements seen in a min heap. Discard the smallest whenever its size exceeds k.",
+    "trace": "Keeping two from 3,9,4,8 leaves 8 and 9. The smaller is second largest.",
+    "cost": "O(n log(k+1)) time, O(k) space",
+    "trap": "Check 1 ≤ k ≤ n before using the final top.",
+    "code": "#include <functional>\n#include <iostream>\n#include <queue>\n#include <vector>\nusing namespace std;\n\nint main() {\n  priority_queue<int, vector<int>, greater<int>> q;\n  for (int x : {3, 9, 4, 8}) {\n    q.push(x);\n    if (q.size() > 2) q.pop();\n  }\n  cout << q.top();\n}",
+    "expected": "8"
+  },
+  {
+    "day": 52,
+    "title": "Frequency ranking",
+    "idea": "Count by value before ranking. A heap of count-value pairs orders by frequency first, then by value.",
+    "trace": "7 occurs three times, 2 twice, 9 once. The top pair contains count 3 and value 7.",
+    "cost": "O(n + u log u) expected time, O(u) space for u keys",
+    "trap": "Swapping the pair order ranks by value first.",
+    "code": "#include <iostream>\n#include <map>\n#include <queue>\n#include <unordered_map>\n#include <utility>\nusing namespace std;\n\nint main() {\n  unordered_map<int, int> f;\n  for (int x : {2, 7, 2, 7, 7, 9}) ++f[x];\n  priority_queue<pair<int, int>> q;\n  for (auto [x, n] : f) q.push({n, x});\n  cout << q.top().second;\n}",
+    "expected": "7"
+  },
+  {
+    "day": 53,
+    "title": "Merge intervals",
+    "idea": "Sort by start. If the next closed interval starts within the current interval, extend its end to the larger endpoint.",
+    "trace": "[1,5] absorbs [2,3]. [6,9] starts after 5 and opens a second group.",
+    "cost": "O(n log n) time, O(n) output",
+    "trap": "Do not shrink an enclosing interval when the next one ends earlier.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <utility>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<pair<int, int>> a{{2, 3}, {6, 9}, {1, 5}}, out;\n  sort(a.begin(), a.end());\n  for (auto [l, r] : a) {\n    if (out.empty() || out.back().second < l)\n      out.push_back({l, r});\n    else\n      out.back().second = max(out.back().second, r);\n  }\n  cout << out.size();\n}",
+    "expected": "2"
+  },
+  {
+    "day": 54,
+    "title": "Earliest finish",
+    "idea": "To maximise the number of compatible jobs, take the earliest finish. Replacing any first job by this choice cannot reduce space for later jobs.",
+    "trace": "[1,4] blocks two jobs. Taking [1,2] then [2,3] leaves room for [3,4].",
+    "cost": "O(n log n) time, O(log n) typical sorting stack",
+    "trap": "Here endpoints may touch. Check the exact overlap rule.",
+    "code": "#include <algorithm>\n#include <climits>\n#include <iostream>\n#include <utility>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<pair<int, int>> jobs{{1, 4}, {1, 2}, {2, 3}, {3, 4}};\n  sort(jobs.begin(), jobs.end(),\n       [](auto a, auto b) { return a.second < b.second; });\n  int last = INT_MIN, n = 0;\n  for (auto [a, b] : jobs)\n    if (a >= last) {\n      last = b;\n      ++n;\n    }\n  cout << n;\n}",
+    "expected": "3"
+  },
+  {
+    "day": 55,
+    "title": "Farthest reach",
+    "idea": "All positions up to the current frontier are reachable when any shorter jump is allowed. Stop at the first gap.",
+    "trace": "3,2,1,0,4 cannot pass index 3. The large jump at index 4 cannot help.",
+    "cost": "O(n) time, O(1) space",
+    "trap": "Never extend the frontier from an unreachable position.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> a{3, 2, 1, 0, 4};\n  int far = 0;\n  for (int i = 0; i < 5 && i <= far; ++i) far = max(far, i + a[i]);\n  cout << (far >= 4);\n}",
+    "expected": "0"
+  },
+  {
+    "day": 57,
+    "title": "Reachability",
+    "idea": "Store neighbours in an adjacency list. Mark a vertex before exploring its neighbours so a cycle cannot revisit it.",
+    "trace": "Starting at 0 in the chain 0–1–2 visits three vertices. Isolated vertex 3 remains unseen.",
+    "cost": "O(V+E) time, O(V) extra",
+    "trap": "An undirected edge needs both directions.",
+    "code": "#include <functional>\n#include <iostream>\n#include <set>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<vector<int>> g{{1}, {0, 2}, {1}, {}};\n  set<int> seen;\n  function<void(int)> dfs = [&](int u) {\n    if (!seen.insert(u).second) return;\n    for (int v : g[u]) dfs(v);\n  };\n  dfs(0);\n  cout << seen.size();\n}",
+    "expected": "3"
+  },
+  {
+    "day": 58,
+    "title": "Flood fill",
+    "idea": "Treat each matching cell as a vertex. Change it before recursing to its four neighbours so it doubles as a visited mark.",
+    "trace": "Starting at the upper left of 11/10 recolours three connected ones.",
+    "cost": "O(rc) time and worst-case stack",
+    "trap": "If the replacement equals the original, return before recursing.",
+    "code": "#include <functional>\n#include <iostream>\nusing namespace std;\n\nint main() {\n  int a[2][2] = {{1, 1}, {1, 0}}, n = 0;\n  function<void(int, int)> f = [&](int i, int j) {\n    if (i < 0 || i >= 2 || j < 0 || j >= 2 || a[i][j] != 1) return;\n    a[i][j] = 2;\n    ++n;\n    f(i + 1, j);\n    f(i - 1, j);\n    f(i, j + 1);\n    f(i, j - 1);\n  };\n  f(0, 0);\n  cout << n;\n}",
+    "expected": "3"
+  },
+  {
+    "day": 59,
+    "title": "Connected components",
+    "idea": "One traversal covers a component. Start a new traversal only from a vertex that has not been reached yet.",
+    "trace": "The component 0–1 and the isolated vertices 2 and 3 need three traversal starts.",
+    "cost": "O(V+E) time, O(V) space",
+    "trap": "The outer loop must also examine isolated vertices.",
+    "code": "#include <functional>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<vector<int>> g{{1}, {0}, {}, {}};\n  bool seen[4] = {};\n  function<void(int)> dfs = [&](int u) {\n    seen[u] = true;\n    for (int v : g[u])\n      if (!seen[v]) dfs(v);\n  };\n  int n = 0;\n  for (int i = 0; i < 4; i++)\n    if (!seen[i]) {\n      ++n;\n      dfs(i);\n    }\n  cout << n;\n}",
+    "expected": "3"
+  },
+  {
+    "day": 60,
+    "title": "Multi-source BFS",
+    "idea": "Push all initial sources with distance zero. In an unweighted graph the first visit to a vertex uses the closest source.",
+    "trace": "Sources at both ends of a five-node path produce distances 0,1,2,1,0.",
+    "cost": "O(V+E) time, O(V) space",
+    "trap": "Mark a vertex when it enters the queue to avoid duplicates.",
+    "code": "#include <iostream>\n#include <queue>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> d{0, -1, -1, -1, 0};\n  queue<int> q;\n  q.push(0);\n  q.push(4);\n  while (!q.empty()) {\n    int u = q.front();\n    q.pop();\n    for (int v : {u - 1, u + 1})\n      if (v >= 0 && v < 5 && d[v] < 0) {\n        d[v] = 1 + d[u];\n        q.push(v);\n      }\n  }\n  cout << d[2];\n}",
+    "expected": "2"
+  },
+  {
+    "day": 61,
+    "title": "Topological order",
+    "idea": "Count unmet prerequisites. Remove each zero-indegree vertex and decrement its successors. A remaining cycle prevents full processing.",
+    "trace": "0 unlocks 1. Nodes 1 and 2 depend on each other, so neither can be removed.",
+    "cost": "O(V+E) time, O(V) extra",
+    "trap": "The edge goes from prerequisite to dependent.",
+    "code": "#include <iostream>\n#include <queue>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<vector<int>> g{{1}, {2}, {1}};\n  int deg[3] = {};\n  for (auto& row : g)\n    for (int v : row) ++deg[v];\n  queue<int> q;\n  for (int i = 0; i < 3; ++i)\n    if (!deg[i]) q.push(i);\n  int n = 0;\n  while (!q.empty()) {\n    int u = q.front();\n    q.pop();\n    ++n;\n    for (int v : g[u])\n      if (--deg[v] == 0) q.push(v);\n  }\n  cout << n;\n}",
+    "expected": "1"
+  },
+  {
+    "day": 62,
+    "title": "Weighted shortest paths",
+    "idea": "Dijkstra expands the smallest tentative distance. Nonnegative edges guarantee that a settled vertex cannot be improved via a longer prefix.",
+    "trace": "0→1 costs 5 directly but 0→2→1 costs 1+2. Replace 5 with 3 and skip the stale heap entry.",
+    "cost": "O((V+E) log(V+E)) time, O(V+E) space",
+    "trap": "Use BFS for equal weights. Dijkstra requires nonnegative weights.",
+    "code": "#include <functional>\n#include <iostream>\n#include <queue>\n#include <utility>\n#include <vector>\nusing namespace std;\n\nint main() {\n  using P = pair<int, int>;\n  vector<vector<P>> g{{{1, 5}, {2, 1}}, {}, {{1, 2}}};\n  vector<int> d{0, 99, 99};\n  priority_queue<P, vector<P>, greater<P>> q;\n  q.push({0, 0});\n  while (!q.empty()) {\n    auto [cost, u] = q.top();\n    q.pop();\n    if (cost != d[u]) continue;\n    for (auto [v, w] : g[u])\n      if (cost + w < d[v]) {\n        d[v] = cost + w;\n        q.push({d[v], v});\n      }\n  }\n  cout << d[1];\n}",
+    "expected": "3"
+  },
+  {
+    "day": 64,
+    "title": "Memoisation",
+    "idea": "The last move to stair n comes from n−1 or n−2. Cache each count so overlapping calls become lookups.",
+    "trace": "Steps 0 and 1 each have one way. The next counts are 2,3,5,8.",
+    "cost": "O(n) time and space",
+    "trap": "One empty sequence reaches stair zero. A base of zero undercounts.",
+    "code": "#include <functional>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> memo(6, -1);\n  function<int(int)> f = [&](int n) {\n    if (n < 2) return 1;\n    if (memo[n] < 0) memo[n] = f(n - 1) + f(n - 2);\n    return memo[n];\n  };\n  cout << f(5);\n}",
+    "expected": "8"
+  },
+  {
+    "day": 65,
+    "title": "Take or skip",
+    "idea": "For non-adjacent picks either skip the last value or take it and add the best through two positions earlier.",
+    "trace": "For 2,7,9,3,1 the best prefix scores are 2,7,11,11,12.",
+    "cost": "O(n) time, O(1) space",
+    "trap": "Store the new score before overwriting either old state.",
+    "code": "#include <algorithm>\n#include <iostream>\nusing namespace std;\n\nint main() {\n  int two = 0, one = 0;\n  for (int x : {2, 7, 9, 3, 1}) {\n    int now = max(one, two + x);\n    two = one;\n    one = now;\n  }\n  cout << one;\n}",
+    "expected": "12"
+  },
+  {
+    "day": 66,
+    "title": "Best ending here",
+    "idea": "Every nonempty segment ending here either starts here or extends the best segment ending one position earlier.",
+    "trace": "For −3,4,−1,2 the ending scores are −3,4,3,5.",
+    "cost": "O(n) time, O(1) space",
+    "trap": "Initialising the global best to zero fails for all-negative inputs.",
+    "code": "#include <algorithm>\n#include <climits>\n#include <iostream>\nusing namespace std;\n\nint main() {\n  int end = 0, best = INT_MIN;\n  for (int x : {-3, 4, -1, 2}) {\n    end = max(x, end + x);\n    best = max(best, end);\n  }\n  cout << best;\n}",
+    "expected": "5"
+  },
+  {
+    "day": 67,
+    "title": "Path counting",
+    "idea": "If moves are down or right, each cell receives paths from above and from the left. Reuse a row from left to right.",
+    "trace": "A 3 by 3 grid starts with 1,1,1. Later rows are 1,2,3 and 1,3,6.",
+    "cost": "O(rc) time, O(c) space",
+    "trap": "Reverse iteration would use the previous row for the left neighbour.",
+    "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> dp(3, 1);\n  for (int i = 1; i < 3; i++)\n    for (int j = 1; j < 3; j++) dp[j] += dp[j - 1];\n  cout << dp[2];\n}",
+    "expected": "6"
+  },
+  {
+    "day": 68,
+    "title": "Coin change",
+    "idea": "Define dp[x] as the fewest coins to reach x. Choose the last coin c and add one to dp[x−c].",
+    "trace": "For 1,3,4 and total 6 greedy gives 4+1+1. Two threes are better.",
+    "cost": "O(amount × coins) time, O(amount) space",
+    "trap": "Use a finite unreachable sentinel that cannot overflow when incremented.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> d(7, 7);\n  d[0] = 0;\n  for (int x = 1; x <= 6; ++x)\n    for (int c : {1, 3, 4})\n      if (c <= x) d[x] = min(d[x], 1 + d[x - c]);\n  cout << d[6];\n}",
+    "expected": "2"
+  },
+  {
+    "day": 69,
+    "title": "Increasing subsequences",
+    "idea": "For each length retain the smallest possible last value. Lower bound replaces the first tail at least as large as the new value.",
+    "trace": "3,1,2,2,5 yields tails 3 then 1 then 1,2 then 1,2 and finally 1,2,5.",
+    "cost": "O(n log n) time, O(n) space",
+    "trap": "Upper bound would allow equal adjacent values. Tails need not be an actual subsequence.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> tails;\n  for (int x : {3, 1, 2, 2, 5}) {\n    auto it = lower_bound(tails.begin(), tails.end(), x);\n    if (it == tails.end())\n      tails.push_back(x);\n    else\n      *it = x;\n  }\n  cout << tails.size();\n}",
+    "expected": "3"
+  },
+  {
+    "day": 71,
+    "title": "Single-use subset sum",
+    "idea": "For each item x, update possible sums downwards. A smaller sum still belongs to the previous row, preventing reuse.",
+    "trace": "Starting with zero and using 2 once reaches only 0 and 2. Adding 3 reaches 3 and 5, never 4.",
+    "cost": "O(n × target) time, O(target) space",
+    "trap": "An ascending loop incorrectly makes 2 available twice.",
+    "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n  bool can[6] = {true};\n  for (int x : {2, 3})\n    for (int s = 5; s >= x; --s) can[s] = can[s] || can[s - x];\n  cout << can[4];\n}",
+    "expected": "0"
+  },
+  {
+    "day": 72,
+    "title": "Common subsequences",
+    "idea": "Use the two prefix lengths as the state. Matching last letters extend the diagonal. Otherwise drop one last letter and take the better result.",
+    "trace": "abc and ac share a and c with a gap. Their longest common subsequence has length 2.",
+    "cost": "O(mn) time and space",
+    "trap": "A subsequence allows gaps. A substring does not.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n  string a = \"abc\", b = \"ac\";\n  int d[4][3] = {};\n  for (int i = 1; i <= 3; ++i)\n    for (int j = 1; j <= 2; ++j)\n      d[i][j] = a[i - 1] == b[j - 1] ? 1 + d[i - 1][j - 1]\n                                     : max(d[i - 1][j], d[i][j - 1]);\n  cout << d[3][2];\n}",
+    "expected": "2"
+  },
+  {
+    "day": 73,
+    "title": "XOR cancellation",
+    "idea": "XOR is associative and commutative. Each equal pair contributes zero, leaving the single unmatched value.",
+    "trace": "4 xor 4 and 2 xor 2 both vanish. Only 7 survives.",
+    "cost": "O(n) time, O(1) space",
+    "trap": "This argument requires every other value to appear an even number of times.",
+    "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n  unsigned answer = 0;\n  for (unsigned x : {4, 2, 7, 2, 4}) answer ^= x;\n  cout << answer;\n}",
+    "expected": "7"
+  },
+  {
+    "day": 74,
+    "title": "Prefix trees",
+    "idea": "Share a node for each common prefix. Mark terminal nodes separately so a prefix can exist without being a stored word.",
+    "trace": "car and cat share c and a. Including the root, the trie has five nodes.",
+    "cost": "O(total characters) expected time and space",
+    "trap": "Do not retain a reference into a vector while appending nodes that may reallocate.",
+    "code": "#include <iostream>\n#include <map>\n#include <set>\n#include <string>\n#include <unordered_map>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<unordered_map<char, int>> trie(1);\n  set<int> end;\n  for (string s : {\"car\", \"cat\"}) {\n    int u = 0;\n    for (char c : s) {\n      if (!trie[u].count(c)) {\n        trie[u][c] = trie.size();\n        trie.emplace_back();\n      }\n      u = trie[u][c];\n    }\n    end.insert(u);\n  }\n  cout << trie.size();\n}",
+    "expected": "5"
+  },
+  {
+    "day": 75,
+    "title": "Root-to-leaf sums",
+    "idea": "Subtract the current value from the remaining target and pass the remainder to each child. Accept only at a leaf.",
+    "trace": "A root 5 with child 2 equals target 5 at the root but no leaf path sums to 5.",
+    "cost": "O(n) time, O(height) stack",
+    "trap": "Stopping at an internal node changes the problem.",
+    "code": "#include <functional>\n#include <iostream>\nusing namespace std;\n\nstruct Tree {\n  int v;\n  Tree *l = nullptr, *r = nullptr;\n};\nint main() {\n  Tree a{2}, root{5, &a};\n  function<bool(Tree*, int)> f = [&](Tree* p, int k) {\n    if (!p) return false;\n    k -= p->v;\n    if (!p->l && !p->r) return k == 0;\n    return f(p->l, k) || f(p->r, k);\n  };\n  cout << f(&root, 5);\n}",
+    "expected": "0"
+  },
+  {
+    "day": 76,
+    "title": "Nested decoding",
+    "idea": "At an opening bracket save the current prefix and repeat count. At a closing bracket expand the child and restore its parent.",
+    "trace": "2[a2[b]] first creates abb and then repeats that result twice.",
+    "cost": "Time proportional to all intermediate expansions, space for saved prefixes and output",
+    "trap": "Accumulate multi-digit counts and reset the count after an opening bracket.",
+    "code": "#include <cctype>\n#include <iostream>\n#include <stack>\n#include <string>\n#include <utility>\nusing namespace std;\n\nint main() {\n  stack<pair<string, int>> st;\n  string s;\n  int k = 0;\n  for (char c : string(\"2[a2[b]]\")) {\n    if (isdigit(c))\n      k = k * 10 + c - '0';\n    else if (c == '[') {\n      st.push({s, k});\n      s = \"\";\n      k = 0;\n    } else if (c == ']') {\n      auto [p, n] = st.top();\n      st.pop();\n      while (n--) p += s;\n      s = p;\n    } else\n      s += c;\n  }\n  cout << s;\n}",
+    "expected": "abbabb"
+  },
+  {
+    "day": 78,
+    "title": "Consecutive runs",
+    "idea": "Start counting only at values with no predecessor. Every interior member is then visited by a single forward walk.",
+    "trace": "100,4,2,1,3 has two run starts, 100 and 1. The second reaches 4.",
+    "cost": "O(n) expected time and space",
+    "trap": "Iterating a list with duplicate starts can repeat whole runs. Use distinct keys.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <set>\n#include <unordered_set>\nusing namespace std;\n\nint main() {\n  unordered_set<long long> a{100, 4, 2, 1, 3};\n  int best = 0;\n  for (auto x : a)\n    if (!a.count(x - 1)) {\n      int k = 1;\n      while (a.count(x + k)) ++k;\n      best = max(best, k);\n    }\n  cout << best;\n}",
+    "expected": "4"
+  },
+  {
+    "day": 79,
+    "title": "Reorder a list",
+    "idea": "Split at the middle, reverse the second half, then alternate nodes from the two lists. Save each next link before splicing.",
+    "trace": "1,2,3,4 splits into 1,2 and 3,4. Weaving the reversed tail gives 1,4,2,3.",
+    "cost": "O(n) time, O(1) extra",
+    "trap": "Cut the link between halves or the merge can create a cycle.",
+    "code": "#include <iostream>\nusing namespace std;\n\nstruct Node {\n  int v;\n  Node* next = nullptr;\n};\nint main() {\n  Node d{4}, c{3, &d}, b{2, &c}, a{1, &b};\n  Node *l = &a, *f = &a;\n  while (f->next && f->next->next) {\n    l = l->next;\n    f = f->next->next;\n  }\n  auto q = l->next;\n  l->next = nullptr;\n  Node* r = nullptr;\n  while (q) {\n    auto n = q->next;\n    q->next = r;\n    r = q;\n    q = n;\n  }\n  l = &a;\n  while (r) {\n    auto n = l->next, m = r->next;\n    l->next = r;\n    r->next = n;\n    l = n;\n    r = m;\n  }\n  for (l = &a; l; l = l->next) cout << l->v;\n}",
+    "expected": "1423"
+  },
+  {
+    "day": 80,
+    "title": "Peak search",
+    "idea": "With unequal neighbours and virtual low endpoints, an upward slope leads toward some peak on the right. A downward slope keeps the midpoint possible.",
+    "trace": "For 1,3,6,2 first move right from 3, then keep 6 when its neighbour is lower.",
+    "cost": "O(log n) time, O(1) extra",
+    "trap": "The goal is any local peak. A global maximum requires stronger assumptions.",
+    "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n  int a[] = {1, 3, 6, 2}, l = 0, r = 3;\n  while (l < r) {\n    int m = (l + r) / 2;\n    if (a[m] < a[m + 1])\n      l = m + 1;\n    else\n      r = m;\n  }\n  cout << l;\n}",
+    "expected": "2"
+  },
+  {
+    "day": 81,
+    "title": "Graph cloning",
+    "idea": "Map each original vertex to a clone before exploring neighbours. Reuse the clone when a cycle leads back to a known vertex.",
+    "trace": "In a two-node cycle, visiting the first node again finds its existing clone. Only two clones are needed.",
+    "cost": "O(V+E) expected time and space",
+    "trap": "Use identity rather than a possibly duplicated label as the key.",
+    "code": "#include <functional>\n#include <iostream>\n#include <map>\n#include <unordered_map>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<vector<int>> g{{1}, {0}}, copy;\n  unordered_map<int, int> id;\n  function<int(int)> clone = [&](int u) {\n    if (id.count(u)) return id[u];\n    int v = copy.size();\n    id[u] = v;\n    copy.emplace_back();\n    for (int w : g[u]) {\n      int child = clone(w);\n      copy[v].push_back(child);\n    }\n    return v;\n  };\n  clone(0);\n  cout << copy.size();\n}",
+    "expected": "2"
+  },
+  {
+    "day": 82,
+    "title": "Cooldown scheduling",
+    "idea": "Place the most frequent tasks into repeated blocks separated by cooldown slots. Other tasks fill gaps or push the total beyond that bound.",
+    "trace": "AAABBB with cooldown 2 takes A,B,idle,A,B,idle,A,B. Two tasks tie for the highest count.",
+    "cost": "O(n+alphabet) time, O(alphabet) space",
+    "trap": "Count all tied maximum frequencies in the last block.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <map>\n#include <string>\nusing namespace std;\n\nint main() {\n  map<char, int> f;\n  for (char c : string(\"AAABBB\")) ++f[c];\n  int m = 0, t = 0;\n  for (auto [c, n] : f) m = max(m, n);\n  for (auto [c, n] : f) t += (n == m);\n  cout << max(6, (m - 1) * 3 + t);\n}",
+    "expected": "8"
+  },
+  {
+    "day": 83,
+    "title": "Container area",
+    "idea": "Area is width times the shorter height. Holding the shorter end while shrinking width cannot improve this pair.",
+    "trace": "For 1,8,6,2,5 the widest pair holds 4. Moving past 1 gives width 3 and height 5.",
+    "cost": "O(n) time, O(1) space",
+    "trap": "Do not move the taller pointer first without an elimination argument.",
+    "code": "#include <algorithm>\n#include <iostream>\nusing namespace std;\n\nint main() {\n  int a[] = {1, 8, 6, 2, 5}, l = 0, r = 4, b = 0;\n  while (l < r) {\n    b = max(b, (r - l) * min(a[l], a[r]));\n    if (a[l] < a[r])\n      ++l;\n    else\n      --r;\n  }\n  cout << b;\n}",
+    "expected": "15"
+  },
+  {
+    "day": 85,
+    "title": "Product windows",
+    "idea": "For positive integers remove left factors until the product is strictly below k. All suffixes ending at the right index then qualify.",
+    "trace": "10,5,2,6 with k=100 contributes 1,2,2,3 valid endings.",
+    "cost": "O(n) time, O(1) extra",
+    "trap": "Return zero for k ≤ 1. Watch multiplication overflow with large values.",
+    "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n  int a[] = {10, 5, 2, 6}, l = 0, n = 0;\n  long long p = 1;\n  for (int r = 0; r < 4; r++) {\n    p *= a[r];\n    while (p >= 100) p /= a[l++];\n    n += r - l + 1;\n  }\n  cout << n;\n}",
+    "expected": "8"
+  },
+  {
+    "day": 86,
+    "title": "Cycle entry",
+    "idea": "Treat each array value as the next index. Under the n+1 values in 1..n constraint the duplicate is the reachable cycle entry.",
+    "trace": "For 1,3,4,2,2 the path is 0→1→3→2→4→2. The repeated entry is 2.",
+    "cost": "O(n) time, O(1) space",
+    "trap": "The mapping requires valid next indices. Reset one runner to the same initial origin.",
+    "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n  int a[] = {1, 3, 4, 2, 2}, s = 0, f = 0;\n  do {\n    s = a[s];\n    f = a[a[f]];\n  } while (s != f);\n  s = 0;\n  while (s != f) {\n    s = a[s];\n    f = a[f];\n  }\n  cout << s;\n}",
+    "expected": "2"
+  },
+  {
+    "day": 87,
+    "title": "Three-way partition",
+    "idea": "Keep zeros before low, ones before mid, unknowns through high and twos after high. Each step shrinks the unknown region.",
+    "trace": "2,0,1 becomes 1,0,2 after swapping a two. Reprocess the 1, then move 0 to the front.",
+    "cost": "O(n) time, O(1) extra",
+    "trap": "Do not advance mid when swapping with an unclassified right value.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <utility>\nusing namespace std;\n\nint main() {\n  int a[] = {2, 0, 1}, l = 0, m = 0, r = 2;\n  while (m <= r) {\n    if (a[m] == 0)\n      swap(a[l++], a[m++]);\n    else if (a[m] == 1)\n      ++m;\n    else\n      swap(a[m], a[r--]);\n  }\n  for (int x : a) cout << x;\n}",
+    "expected": "012"
+  },
+  {
+    "day": 88,
+    "title": "Time-indexed values",
+    "idea": "In a sorted history the answer is the last event at or before t. Upper bound identifies the first event too late.",
+    "trace": "Events at 2,5,9 and query 6 give boundary 9. The preceding entry is at time 5.",
+    "cost": "O(log n) lookup, O(n) history",
+    "trap": "Check begin before taking a predecessor.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <iterator>\n#include <map>\n#include <string>\nusing namespace std;\n\nint main() {\n  map<int, string> history{{2, \"a\"}, {5, \"b\"}, {9, \"c\"}};\n  auto it = history.upper_bound(6);\n  if (it != history.begin()) cout << prev(it)->second;\n}",
+    "expected": "b"
+  },
+  {
+    "day": 89,
+    "title": "Balance point",
+    "idea": "The sum strictly to the right equals the total minus the running left sum minus the current value. Check before updating left.",
+    "trace": "In 1,7,3,6,5,6 the two sides of index 3 each sum to 11.",
+    "cost": "O(n) time, O(1) extra",
+    "trap": "The pivot belongs to neither side. Negative inputs still work.",
+    "code": "#include <iostream>\n#include <numeric>\n#include <vector>\nusing namespace std;\n\nint main() {\n  vector<int> a{1, 7, 3, 6, 5, 6};\n  int sum = accumulate(a.begin(), a.end(), 0), left = 0;\n  for (int i = 0; i < 6; i++) {\n    if (left == sum - left - a[i]) {\n      cout << i;\n      break;\n    }\n    left += a[i];\n  }\n}",
+    "expected": "3"
+  },
+  {
+    "day": 90,
+    "title": "Tree dynamic programming",
+    "idea": "Return scores for skipping and taking a node. Taking forces both children to skip. Skipping permits each child to choose independently.",
+    "trace": "A root worth 3 with children 4 and 5 scores 3 if taken and 9 if skipped.",
+    "cost": "O(n) time and O(height) stack",
+    "trap": "Returning a single score loses the option required by a selected parent.",
+    "code": "#include <algorithm>\n#include <functional>\n#include <iostream>\n#include <utility>\nusing namespace std;\n\nstruct Tree {\n  int v;\n  Tree *l = nullptr, *r = nullptr;\n};\nint main() {\n  Tree a{4}, b{5}, root{3, &a, &b};\n  using P = pair<int, int>;\n  function<P(Tree*)> f = [&](Tree* p) -> P {\n    if (!p) return {0, 0};\n    auto [l, x] = f(p->l);\n    auto [r, y] = f(p->r);\n    return {max(l, x) + max(r, y), p->v + l + r};\n  };\n  auto [skip, take] = f(&root);\n  cout << max(skip, take);\n}",
+    "expected": "9"
+  }
+]

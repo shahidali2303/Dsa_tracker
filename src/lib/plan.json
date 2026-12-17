@@ -1,0 +1,536 @@
+[
+  {
+    "topic": "C++ and the cost of a loop",
+    "goal": "Write a function that scans a vector once and explain what it remembers.",
+    "days": [
+      {
+        "title": "Vectors and functions",
+        "desc": "Pass a vector by const reference. Find its largest value without sorting. Test all-negative input.",
+        "problems": ["Running Sum of 1d Array", "Richest Customer Wealth"]
+      },
+      {
+        "title": "Loops and indices",
+        "desc": "Count comparisons in one loop and two nested loops. Compare O(n) and O(n²).",
+        "problems": ["Max Consecutive Ones", "Find Numbers with Even Number of Digits"]
+      },
+      {
+        "title": "Strings and references",
+        "desc": "Trace string indexing. Contrast a copy with a reference, then swap characters in place.",
+        "problems": ["Reverse String", "Merge Strings Alternately"]
+      },
+      {
+        "title": "Sorting and the STL",
+        "desc": "Implement insertion sort by hand. Compare it with std::sort and explain O(n log n).",
+        "problems": ["Squares of a Sorted Array", "Height Checker"]
+      },
+      {
+        "title": "Sets and maps",
+        "desc": "Count frequencies using unordered_map. Compare average lookup with a linear scan.",
+        "problems": ["Contains Duplicate", "Valid Anagram"]
+      },
+      {
+        "title": "First assessment",
+        "desc": "Take 45 minutes without hints. Explain the simplest solution, then improve it. Redo one weak drill.",
+        "problems": ["Two Sum", "Majority Element"]
+      },
+      {
+        "title": "Rest or catch up",
+        "desc": "Take the day off or revisit one assisted problem. No new material today.",
+        "problems": []
+      }
+    ]
+  },
+  {
+    "topic": "Arrays and running totals",
+    "goal": "Recognise when a running total or a running best replaces repeated work.",
+    "days": [
+      {
+        "title": "In-place updates",
+        "desc": "Keep a write index. State which part of the array is already correct after each step.",
+        "problems": ["Move Zeroes", "Remove Element"]
+      },
+      {
+        "title": "Tracking a best value",
+        "desc": "Track the lowest price so far. Explain why the buy day always precedes the sale.",
+        "problems": ["Best Time to Buy and Sell Stock", "Maximum Subarray"]
+      },
+      {
+        "title": "Prefix sums",
+        "desc": "Build a prefix array with a leading zero. Derive the inclusive range sum for indices L to R.",
+        "problems": ["Range Sum Query - Immutable", "Find Pivot Index"]
+      },
+      {
+        "title": "Frequency tables",
+        "desc": "Compare a fixed array of counts with a map. Explain how to preserve the order of characters.",
+        "problems": ["First Unique Character in a String", "Ransom Note"]
+      },
+      {
+        "title": "Grouping by key",
+        "desc": "Design a key for an anagram group. Compare a sorted word with a letter-count signature.",
+        "problems": ["Group Anagrams", "Isomorphic Strings"]
+      },
+      {
+        "title": "Timed transfer",
+        "desc": "Use a map to count earlier prefix sums. Test negative numbers and a target of zero. Allow 55 minutes.",
+        "problems": ["Subarray Sum Equals K", "Product of Array Except Self"]
+      },
+      {
+        "title": "Rest or catch up",
+        "desc": "Take the day off or revisit one assisted problem. No new material today.",
+        "problems": []
+      }
+    ]
+  },
+  {
+    "topic": "Two pointers and sliding windows",
+    "goal": "Explain exactly when a pointer can advance without losing a valid answer.",
+    "days": [
+      {
+        "title": "Opposite ends",
+        "desc": "Skip punctuation safely and compare the remaining letters. Test a string made of spaces.",
+        "problems": ["Valid Palindrome", "Reverse Vowels of a String"]
+      },
+      {
+        "title": "Sorted pairs",
+        "desc": "Prove which end to discard when a pair sum is too small or too large.",
+        "problems": ["Two Sum II - Input Array Is Sorted", "3Sum"]
+      },
+      {
+        "title": "Read and write indices",
+        "desc": "Draw the valid prefix after each write. Test repeated values at both ends.",
+        "problems": ["Remove Duplicates from Sorted Array", "Is Subsequence"]
+      },
+      {
+        "title": "Fixed window",
+        "desc": "Update the sum by subtracting the outgoing value and adding the incoming value.",
+        "problems": [
+          "Maximum Average Subarray I",
+          "Maximum Number of Vowels in a Substring of Given Length"
+        ]
+      },
+      {
+        "title": "Variable window",
+        "desc": "Grow the right boundary and shrink from the left. Explain why positive elements matter here.",
+        "problems": ["Minimum Size Subarray Sum", "Max Consecutive Ones III"]
+      },
+      {
+        "title": "Timed transfer",
+        "desc": "Try a new window problem in 45 minutes. Trace the window on abba and explain why it shrinks.",
+        "problems": ["Longest Substring Without Repeating Characters", "Fruit Into Baskets"]
+      },
+      {
+        "title": "Rest or catch up",
+        "desc": "Take the day off or revisit one assisted problem. No new material today.",
+        "problems": []
+      }
+    ]
+  },
+  {
+    "topic": "Binary search and matrices",
+    "goal": "Define the search interval, the stopping rule and why each discarded half is safe.",
+    "days": [
+      {
+        "title": "Binary search",
+        "desc": "Implement an inclusive interval. Test one item, a missing target and both endpoints.",
+        "problems": ["Binary Search", "Search Insert Position"]
+      },
+      {
+        "title": "Boundaries",
+        "desc": "Implement lower_bound from scratch. Compare with std::lower_bound and std::upper_bound.",
+        "problems": ["Find First and Last Position of Element in Sorted Array", "Sqrt(x)"]
+      },
+      {
+        "title": "Rotated arrays",
+        "desc": "Draw a rotated sorted array and identify its sorted half. Assume distinct elements.",
+        "problems": ["Find Minimum in Rotated Sorted Array", "Search in Rotated Sorted Array"]
+      },
+      {
+        "title": "Search over answers",
+        "desc": "Write a feasibility check. Explain why a faster speed stays feasible. Use long long for totals.",
+        "problems": ["Koko Eating Bananas", "Capacity To Ship Packages Within D Days"]
+      },
+      {
+        "title": "Grid indexing",
+        "desc": "Convert an index to row and column with division and remainder. Test a non-square grid.",
+        "problems": ["Search a 2D Matrix", "Transpose Matrix"]
+      },
+      {
+        "title": "Mock 1",
+        "desc": "Spend 45 minutes on the first task aloud. Check single-row and single-column cases, then review.",
+        "problems": ["Spiral Matrix", "Set Matrix Zeroes"]
+      },
+      {
+        "title": "Rest or catch up",
+        "desc": "Take the day off or revisit one assisted problem. No new material today.",
+        "problems": []
+      }
+    ]
+  },
+  {
+    "topic": "Linked lists, stacks and queues",
+    "goal": "Trace pointer updates on paper and explain which values must be saved before a change.",
+    "days": [
+      {
+        "title": "Nodes and pointers",
+        "desc": "Create three nodes locally. Use nullptr and draw each arrow before reversing the list.",
+        "problems": ["Reverse Linked List", "Remove Linked List Elements"]
+      },
+      {
+        "title": "Fast and slow pointers",
+        "desc": "Trace odd and even lengths. Explain how two pointers can meet inside a cycle.",
+        "problems": ["Middle of the Linked List", "Linked List Cycle"]
+      },
+      {
+        "title": "Dummy nodes",
+        "desc": "Use a dummy head to simplify the first insertion. Test when one input is empty.",
+        "problems": ["Merge Two Sorted Lists", "Remove Nth Node From End of List"]
+      },
+      {
+        "title": "Stacks",
+        "desc": "Implement push and pop with vector. Check empty() before accessing the top.",
+        "problems": ["Valid Parentheses", "Min Stack"]
+      },
+      {
+        "title": "Queues and deques",
+        "desc": "Trace FIFO order with std::queue. Explain why transferring a batch can save work.",
+        "problems": ["Implement Queue using Stacks", "Number of Recent Calls"]
+      },
+      {
+        "title": "Mock 2",
+        "desc": "Take 45 minutes on the first task. Explain what each stored index is waiting for and count pops.",
+        "problems": ["Daily Temperatures", "Next Greater Element I"]
+      },
+      {
+        "title": "Rest or catch up",
+        "desc": "Take the day off or revisit one assisted problem. No new material today.",
+        "problems": []
+      }
+    ]
+  },
+  {
+    "topic": "Recursion and backtracking",
+    "goal": "Draw the decision tree, identify the base case and undo each choice correctly.",
+    "days": [
+      {
+        "title": "The call stack",
+        "desc": "Trace factorial for 4. Write a recursive list traversal and count active stack frames.",
+        "problems": ["Fibonacci Number", "Reverse Linked List"]
+      },
+      {
+        "title": "Divide and conquer",
+        "desc": "Implement merge sort. Draw the split and merge steps, including the temporary array.",
+        "problems": ["Sort an Array", "Merge Sorted Array"]
+      },
+      {
+        "title": "Include or skip",
+        "desc": "Draw all subsets of [1,2,3]. Pass the current path by reference and undo changes.",
+        "problems": ["Subsets", "Combinations"]
+      },
+      {
+        "title": "Permutations",
+        "desc": "Use a visited array. Explain how choosing a position differs from choosing a subset.",
+        "problems": ["Permutations", "Letter Combinations of a Phone Number"]
+      },
+      {
+        "title": "Reusing a candidate",
+        "desc": "Choose a start index to avoid duplicate orderings. State when recursion must stop.",
+        "problems": ["Combination Sum", "Combination Sum II"]
+      },
+      {
+        "title": "Mock 3",
+        "desc": "Try the first problem for 45 minutes. Explain which partial paths can be discarded early.",
+        "problems": ["Generate Parentheses", "Word Search"]
+      },
+      {
+        "title": "Rest or catch up",
+        "desc": "Take the day off or revisit one assisted problem. No new material today.",
+        "problems": []
+      }
+    ]
+  },
+  {
+    "topic": "Binary trees and BSTs",
+    "goal": "Choose a traversal deliberately and define what each recursive call returns.",
+    "days": [
+      {
+        "title": "Depth-first traversal",
+        "desc": "Draw a small tree. Trace preorder, inorder and postorder with the same nodes.",
+        "problems": ["Binary Tree Inorder Traversal", "Binary Tree Preorder Traversal"]
+      },
+      {
+        "title": "Returning subtree results",
+        "desc": "Define the answer for an empty tree. Trace a single node and a skewed tree.",
+        "problems": ["Maximum Depth of Binary Tree", "Same Tree"]
+      },
+      {
+        "title": "Breadth-first traversal",
+        "desc": "Save the current queue size before processing a level. Draw the queue after each pop.",
+        "problems": ["Binary Tree Level Order Traversal", "Binary Tree Right Side View"]
+      },
+      {
+        "title": "Height and diameter",
+        "desc": "Distinguish a height returned to the parent from a best path through the current node.",
+        "problems": ["Diameter of Binary Tree", "Balanced Binary Tree"]
+      },
+      {
+        "title": "Binary search trees",
+        "desc": "Propagate allowed bounds through the tree. Test a violation deeper than one edge.",
+        "problems": ["Validate Binary Search Tree", "Kth Smallest Element in a BST"]
+      },
+      {
+        "title": "Mock 4",
+        "desc": "Use 45 minutes. State how the return value changes when one target is an ancestor of the other.",
+        "problems": [
+          "Lowest Common Ancestor of a Binary Tree",
+          "Lowest Common Ancestor of a Binary Search Tree"
+        ]
+      },
+      {
+        "title": "Rest or catch up",
+        "desc": "Take the day off or revisit one assisted problem. No new material today.",
+        "problems": []
+      }
+    ]
+  },
+  {
+    "topic": "Heaps, intervals and greedy choices",
+    "goal": "Justify why a heap keeps the right items or why a greedy choice leaves a valid solution.",
+    "days": [
+      {
+        "title": "Priority queues",
+        "desc": "Push and pop values in max and min heaps. Trace the order and cost of both operations.",
+        "problems": ["Last Stone Weight", "Kth Largest Element in a Stream"]
+      },
+      {
+        "title": "Top k",
+        "desc": "Keep a min heap of size k. Explain why its smallest item is the current kth largest.",
+        "problems": ["Kth Largest Element in an Array", "K Closest Points to Origin"]
+      },
+      {
+        "title": "Counts plus a heap",
+        "desc": "Count occurrences before ranking. Compare a heap of size k with sorting all unique keys.",
+        "problems": ["Top K Frequent Elements", "Sort Characters By Frequency"]
+      },
+      {
+        "title": "Merging intervals",
+        "desc": "Sort by start time. Decide whether touching intervals should merge using the problem statement.",
+        "problems": ["Merge Intervals", "Insert Interval"]
+      },
+      {
+        "title": "Greedy scheduling",
+        "desc": "Sort by finish time. Give a counterexample to always choosing the earliest start.",
+        "problems": ["Non-overlapping Intervals", "Minimum Number of Arrows to Burst Balloons"]
+      },
+      {
+        "title": "Mock 5",
+        "desc": "Spend 45 minutes tracking how far you can reach. Explain why an unreachable gap ends the scan.",
+        "problems": ["Jump Game", "Jump Game II"]
+      },
+      {
+        "title": "Rest or catch up",
+        "desc": "Take the day off or revisit one assisted problem. No new material today.",
+        "problems": []
+      }
+    ]
+  },
+  {
+    "topic": "Graphs and grid traversal",
+    "goal": "Build an adjacency list and choose between DFS, BFS and dependency ordering.",
+    "days": [
+      {
+        "title": "Graphs in C++",
+        "desc": "Build vector<vector<int>> from edges. Trace visited nodes on a cycle and an isolated node.",
+        "problems": ["Find if Path Exists in Graph", "Find the Town Judge"]
+      },
+      {
+        "title": "Grid traversal",
+        "desc": "Write four direction offsets and check boundaries. Mark cells when discovered.",
+        "problems": ["Flood Fill", "Max Area of Island"]
+      },
+      {
+        "title": "Connected components",
+        "desc": "Count traversal starts. Compare a grid with an adjacency matrix. Try a disjoint-set implementation if ahead.",
+        "problems": ["Number of Islands", "Number of Provinces"]
+      },
+      {
+        "title": "Shortest unweighted paths",
+        "desc": "Queue every source at time zero. Explain how layers correspond to minutes.",
+        "problems": ["Rotting Oranges", "01 Matrix"]
+      },
+      {
+        "title": "Dependencies",
+        "desc": "Count incoming edges and process nodes with none left. Trace a directed cycle.",
+        "problems": ["Course Schedule", "Course Schedule II"]
+      },
+      {
+        "title": "Mock 6",
+        "desc": "Try the first problem in 45 minutes. Explain whether the start counts toward distance. Review weighted paths only if ahead.",
+        "problems": ["Shortest Path in Binary Matrix", "Network Delay Time"]
+      },
+      {
+        "title": "Rest or catch up",
+        "desc": "Take the day off or revisit one assisted problem. No new material today.",
+        "problems": []
+      }
+    ]
+  },
+  {
+    "topic": "Dynamic programming basics",
+    "goal": "Define each state in one sentence before writing a recurrence or filling a table.",
+    "days": [
+      {
+        "title": "Memoisation",
+        "desc": "Draw repeated calls for climbing five stairs. Add caching, then fill the table iteratively.",
+        "problems": ["Climbing Stairs", "Min Cost Climbing Stairs"]
+      },
+      {
+        "title": "Take or skip",
+        "desc": "Define the best answer through index i. Trace [2,7,9,3,1] before reducing memory.",
+        "problems": ["House Robber", "House Robber II"]
+      },
+      {
+        "title": "Best ending here",
+        "desc": "Compare extending the current segment with starting again. Test all-negative values.",
+        "problems": ["Maximum Subarray", "Maximum Product Subarray"]
+      },
+      {
+        "title": "Grid states",
+        "desc": "Set the first row and column. Draw the filled table for a 3 by 4 grid.",
+        "problems": ["Unique Paths", "Minimum Path Sum"]
+      },
+      {
+        "title": "Unbounded choices",
+        "desc": "Define the fewest coins for each total. Handle an unreachable sum without overflow.",
+        "problems": ["Coin Change", "Coin Change II"]
+      },
+      {
+        "title": "Mock 7",
+        "desc": "Spend 45 minutes on the quadratic solution. State what must end at index i. Optimise only after testing.",
+        "problems": ["Longest Increasing Subsequence", "Word Break"]
+      },
+      {
+        "title": "Rest or catch up",
+        "desc": "Take the day off or revisit one assisted problem. No new material today.",
+        "problems": []
+      }
+    ]
+  },
+  {
+    "topic": "DP practice and remaining gaps",
+    "goal": "Distinguish reusable items from single-use items and explain two-dimensional states.",
+    "days": [
+      {
+        "title": "Single-use choices",
+        "desc": "Derive a subset sum table. Explain why a one-dimensional update goes backwards.",
+        "problems": ["Partition Equal Subset Sum", "Target Sum"]
+      },
+      {
+        "title": "Two sequences",
+        "desc": "Define a state for two prefixes. Draw the table for abc and ac, including the empty prefix.",
+        "problems": ["Longest Common Subsequence", "Delete Operation for Two Strings"]
+      },
+      {
+        "title": "Bits and XOR",
+        "desc": "Prove why equal values cancel under XOR. Trace the lowest set bit using unsigned integers.",
+        "problems": ["Single Number", "Number of 1 Bits"]
+      },
+      {
+        "title": "Prefix trees",
+        "desc": "Sketch nodes for car, cat and cart. Distinguish an existing prefix from a complete word.",
+        "problems": ["Implement Trie (Prefix Tree)", "Design Add and Search Words Data Structure"]
+      },
+      {
+        "title": "Repair day",
+        "desc": "Redo two assisted tasks from weeks 7 to 10 without notes. Use the first link only if you finish early.",
+        "problems": ["Path Sum", "Invert Binary Tree"]
+      },
+      {
+        "title": "Mock 8",
+        "desc": "Run a 45-minute interview on the first link with no topic tags. Review the test cases you missed.",
+        "problems": ["Decode String", "Evaluate Reverse Polish Notation"]
+      },
+      {
+        "title": "Rest or catch up",
+        "desc": "Take the day off or revisit one assisted problem. No new material today.",
+        "problems": []
+      }
+    ]
+  },
+  {
+    "topic": "Mixed interview practice",
+    "goal": "Choose the method yourself. Spend the first five minutes asking questions and giving examples.",
+    "days": [
+      {
+        "title": "Mixed round A",
+        "desc": "Attempt the first task cold. Review vector copying and iterator invalidation. Give a 90-second project summary.",
+        "problems": ["Longest Consecutive Sequence", "Valid Sudoku"]
+      },
+      {
+        "title": "Mixed round B",
+        "desc": "Use a 45-minute timer. Afterwards explain object lifetime, references and const in your solution.",
+        "problems": ["Reorder List", "Palindrome Linked List"]
+      },
+      {
+        "title": "Mixed round C",
+        "desc": "Draw test cases before coding. Then practise a SQL join and explain how an index can help a query.",
+        "problems": ["Find Peak Element", "Find K Closest Elements"]
+      },
+      {
+        "title": "Mixed round D",
+        "desc": "Work aloud and record your time. Afterwards explain a process, a thread and a race condition.",
+        "problems": ["Clone Graph", "Surrounded Regions"]
+      },
+      {
+        "title": "Mixed round E",
+        "desc": "Practise recovering after a wrong idea. Then explain what happens when a browser requests a URL.",
+        "problems": ["Task Scheduler", "Partition Labels"]
+      },
+      {
+        "title": "Mock 9",
+        "desc": "Simulate two 45-minute rounds, using both links. Score each separately and rewrite the weaker one.",
+        "problems": ["Container With Most Water", "Binary Tree Zigzag Level Order Traversal"]
+      },
+      {
+        "title": "Rest or catch up",
+        "desc": "Take the day off or revisit one assisted problem. No new material today.",
+        "problems": []
+      }
+    ]
+  },
+  {
+    "topic": "Final interview rehearsal",
+    "goal": "Measure independent performance and use the final days to close specific gaps.",
+    "days": [
+      {
+        "title": "Mock 10",
+        "desc": "Take 45 minutes for the first task. Spend another 30 minutes reviewing correctness and edge cases.",
+        "problems": ["Subarray Product Less Than K", "Find All Anagrams in a String"]
+      },
+      {
+        "title": "Repair your weakest topic",
+        "desc": "Pick two previous assisted problems from your weakest topic. Use the links only for extra practice.",
+        "problems": ["Find the Duplicate Number", "String Compression"]
+      },
+      {
+        "title": "Online assessment",
+        "desc": "Take both tasks in 80 minutes without editorials. Reserve ten minutes within that time for final tests.",
+        "problems": ["Sort Colors", "Pacific Atlantic Water Flow"]
+      },
+      {
+        "title": "Mock 11",
+        "desc": "Ask a partner to listen or record yourself. Explain two project decisions and one failure after the coding round.",
+        "problems": ["Time Based Key-Value Store", "Design Circular Queue"]
+      },
+      {
+        "title": "Final repair",
+        "desc": "Re-solve three missed tasks from days 78 to 88. Replace these links with your own retries if time is short.",
+        "problems": ["Find Pivot Index", "Course Schedule"]
+      },
+      {
+        "title": "Readiness check",
+        "desc": "Do one fresh 45-minute round. Review the last three mock scores and write a two-week follow-up plan.",
+        "problems": ["House Robber III", "Maximum Width of Binary Tree"]
+      }
+    ]
+  }
+]
